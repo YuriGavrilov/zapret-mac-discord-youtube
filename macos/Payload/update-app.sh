@@ -11,7 +11,7 @@ USER_UID=$7
 USER_GID=$8
 
 case "$NEW_APP:$TARGET_APP:$WORK_ROOT:$DATA_ROOT" in
-    "$WORK_ROOT"/extracted/ZapretMac.app:*.app:*/ZapretMac-Update-*:/Users/*/'Library/Application Support/ZapretMac') ;;
+    "$WORK_ROOT"/extracted/Zapret.app:*.app:*/ZapretMac-Update-*:/Users/*/'Library/Application Support/ZapretMac') ;;
     *) exit 1 ;;
 esac
 case "$APP_PID:$USER_UID:$USER_GID" in
@@ -35,7 +35,7 @@ while /bin/kill -0 "$APP_PID" >/dev/null 2>&1; do
 done
 
 PARENT=$(/usr/bin/dirname "$TARGET_APP")
-BACKUP="$PARENT/.ZapretMac.app.update-$$"
+BACKUP="$PARENT/.Zapret.app.update-$$"
 OWNER=$(/usr/bin/stat -f %u "$TARGET_APP")
 GROUP=$(/usr/bin/stat -f %g "$TARGET_APP")
 ERROR_FILE="$DATA_ROOT/update-error"

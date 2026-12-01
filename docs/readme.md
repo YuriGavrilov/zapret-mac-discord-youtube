@@ -1,4 +1,4 @@
-### Оригинал -  [zapret](https://github.com/bol-van/zapret)
+### Оригинал -  [zapret](https://github.com/Flowseal/zapret-mac-discord-youtube)
 ---
 
 # Форк zapret под MacOS
@@ -8,9 +8,11 @@
 
 Стратегии перенесены как есть из [сборки Windows](https://github.com/Flowseal/zapret-discord-youtube/). GameFilter вырезан. В текущей версии стратегии захардкожены, переключение IPSet/изменение списков требует перезапуска.
 
+Обход не ограничивает версию TLS: её согласуют клиент и сервер. Проверка стратегий отдельно проверяет TLS 1.3 через `Network.framework`, поскольку системный `curl` в macOS может быть собран без поддержки TLS 1.3.
+
 ## Установка
 
-- Выключите другие VPN'ы с туннелированием
+- VPN с разделённой маршрутизацией может работать одновременно: Zapret перехватывает только трафик, который macOS отправляет через основной физический интерфейс. VPN с полным туннелем может менять маршрут по умолчанию; такой VPN пока нужно отключить перед запуском Zapret.
 - Установите DNS отличный от стандартного (или настройте его на роутере), например на Google (8.8.8.8/8.8.4.4) или Cloudflare (1.1.1.1/1.0.0.1)
   - Более лучшим решением будет установить DNS over HTTPS через профиль. Например на Google Public DNS отсюда - https://github.com/paulmillr/encrypted-dns
 - Скачайте `ZapretMac-macOS-universal.zip` из Assets с последнего релиза отсюда: https://github.com/Flowseal/zapret-mac-discord-youtube/releases
@@ -41,7 +43,7 @@
 ./macos/build.sh
 ```
 
-`dist/ZapretMac-macOS-universal.zip`.
+`dist/ZapretMac-macOS-universal.zip`; внутри — `Zapret.app` с иконкой приложения.
 
 GitHub Actions workflow `.github/workflows/macos.yml` собирает тот же universal-архив
 

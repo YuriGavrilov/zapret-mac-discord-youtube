@@ -196,7 +196,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let running = isRunning()
         startStopItem.title = running ? "Остановить" : "Запустить"
         statusItem.button?.image = statusIcon(running: running)
-        statusItem.button?.toolTip = running ? "ZapretMac запущен" : "ZapretMac остановлен"
+        statusItem.button?.toolTip = running ? "Zapret запущен" : "Zapret остановлен"
         let selectedStrategy = readState(from: dataRoot.appendingPathComponent("selected-strategy"))
         for item in strategyItems {
             item.state = item.representedObject as? String == selectedStrategy ? .on : .off
@@ -378,7 +378,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let target = Bundle.main.bundleURL.standardizedFileURL
         guard target.pathExtension == "app",
               !target.path.contains("/AppTranslocation/") else {
-            showError("Переместите ZapretMac.app из защищённой папки (например, в папку Applications) и запустите снова")
+            showError("Переместите Zapret.app из защищённой папки (например, в папку Applications) и запустите снова")
             return
         }
         updating = true
@@ -418,7 +418,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             try fileManager.moveItem(at: source, to: archive)
             try verifyDigest(of: archive, expected: asset.digest)
             try runProcess("/usr/bin/ditto", arguments: ["-x", "-k", archive.path, extracted.path])
-            let app = extracted.appendingPathComponent("ZapretMac.app", isDirectory: true)
+            let app = extracted.appendingPathComponent("Zapret.app", isDirectory: true)
             try verifyUpdate(app, version: release.tagName)
             let updater = payloadURL.appendingPathComponent("update-app.sh")
             let updaterCopy = workRoot.appendingPathComponent("update-app.sh")
@@ -655,7 +655,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             NSApp.activate(ignoringOtherApps: true)
             let alert = NSAlert()
             alert.alertStyle = .critical
-            alert.messageText = "ZapretMac"
+            alert.messageText = "Zapret"
             alert.informativeText = message
             alert.runModal()
         }
@@ -666,7 +666,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             NSApp.activate(ignoringOtherApps: true)
             let alert = NSAlert()
             alert.alertStyle = .informational
-            alert.messageText = "ZapretMac"
+            alert.messageText = "Zapret"
             alert.informativeText = message
             alert.runModal()
         }

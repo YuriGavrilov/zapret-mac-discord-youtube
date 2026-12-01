@@ -125,7 +125,16 @@ curl_test() {
             TLS_ARGS='--tlsv1.2 --tls-max 1.2'
             ;;
         tls13)
-            TLS_ARGS='--tlsv1.3 --tls-max 1.3'
+            if [ ! -x "$SOURCE/bin/tls13-probe" ]; then
+                printf 'FAIL\t000\t0\tmissing-probe\n' >"$OUT"
+                return
+            fi
+            if run_user "$SOURCE/bin/tls13-probe" "$HOST" "$IP" >/dev/null 2>&1; then
+                printf 'OK\t200\t0\n' >"$OUT"
+            else
+                printf 'FAIL\t000\t0\t1\n' >"$OUT"
+            fi
+            return
             ;;
     esac
     VALUE=$(run_user /usr/bin/curl --noproxy '*' --resolve "$HOST:$PORT:$IP" --connect-timeout 2 --max-time 4 --http1.1 $TLS_ARGS -sS -o /dev/null -w '%{http_code}\t%{time_total}' "$URL" 2>/dev/null)
@@ -209,22 +218,15 @@ if cancel_requested; then
 fi
 
 TLS13=0
-INDEX=0
-printf '%s\n' "$TARGETS" | while IFS= read -r HOST; do
-    INDEX=$((INDEX + 1))
-    if [ -s "$TMP/selected-$INDEX" ]; then
-        IP=$(/usr/bin/awk -F "$(printf '\t')" '{print $3}' "$TMP/selected-$INDEX")
-        run_user /usr/bin/curl --noproxy '*' --resolve "$HOST:443:$IP" --connect-timeout 2 --max-time 3 --tlsv1.3 --tls-max 1.3 --http1.1 -sS -o /dev/null "https://$HOST/" >/dev/null 2>&1
-        STATUS=$?
-        if [ "$STATUS" -ne 4 ]; then printf '1\n' >"$TMP/tls13"; fi
-        break
-    fi
-done
-if [ -s "$TMP/tls13" ]; then TLS13=1; fi
+TLS13_STATUS='недоступен: не найден TLS 1.3 probe'
+if [ -x "$SOURCE/bin/tls13-probe" ]; then
+    TLS13=1
+    TLS13_STATUS='проверяется через Network.framework'
+fi
 
 {
     /bin/date '+%Y-%m-%d %H:%M:%S %z'
-    if [ "$TLS13" -eq 1 ]; then printf 'TLS1.3: yes\n'; else printf 'TLS1.3: no\n'; fi
+    printf 'TLS1.3: %s\n' "$TLS13_STATUS"
     printf '\nIP:\n'
 } >>"$REPORT"
 
